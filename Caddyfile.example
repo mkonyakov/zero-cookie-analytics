@@ -1,0 +1,22 @@
+example.ru {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+    }
+
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8090 {
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    handle {
+        root * /var/www/example.ru
+        file_server
+    }
+}
